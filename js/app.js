@@ -436,8 +436,10 @@
       announces = h('p', { class: 'card muted center announces', id: 'step4' }, 'На без коз няма анонси и белот.');
     }
 
-    // новоотключената стъпка се показва на екрана
-    if (st.stage > (view.stage || 0)) {
+    // новоотключената стъпка се показва на екрана, но само за стъпки 2 и 3.
+    // След като започне въвеждането на точки, страницата не се мести повече,
+    // за да може да се въведат точките, капото и анонсите без скролиране.
+    if (st.stage > (view.stage || 0) && st.stage <= 2) {
       var target = 'step' + (st.stage + 1);
       setTimeout(function () { var el = document.getElementById(target); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0);
     }
