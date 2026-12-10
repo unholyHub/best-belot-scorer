@@ -415,7 +415,7 @@
         }),
         draft.annMode === 'some' ? [
           h('div', { class: 'ann head' }, h('b', { class: 'team0' }, g.teams[0]), h('span', {}), h('b', { class: 'team1' }, g.teams[1])),
-          B.ANNOUNCES.map(function (a) {
+          B.ANNOUNCES.map(function (a, i) {
             var max = B.announceMax(a, draft.contract);
             var used = (draft.announces[0][a.id] || 0) + (draft.announces[1][a.id] || 0);
             function stepper(t) {
@@ -429,7 +429,7 @@
                 btn('+', '', function () { draft.announces[t][a.id] = n + 1; render(); },
                   { disabled: used >= max, 'aria-label': 'Добави ' + a.label + ' – ' + g.teams[t] }));
             }
-            return h('div', { class: 'ann' }, stepper(0), h('span', {}, a.label, h('small', {}, a.points)), stepper(1));
+            return h('div', { class: 'ann row-' + (i % 2 ? 'b' : 'a') }, stepper(0), h('span', {}, a.label, h('small', {}, a.points)), stepper(1));
           }),
           warnings.map(function (w) { return h('p', { class: 'warn' }, w); })] : null);
     } else if (c) {
