@@ -139,53 +139,157 @@
       'Добре', function () {});
   }
 
+  /* ---------- маса с четирима играчи на кръст (нова игра и редакция на имената) ---------- */
+  // Места обратно на часовника: 0 долу, 1 вдясно, 2 горе, 3 вляво.
+  // 0 и 2 са партньори (отбор 1), 1 и 3 – отбор 2. Редът съвпада с playerOrder().
+  var SEAT_POS = ['bottom', 'right', 'top', 'left'];
+
+  function seatPicker(model, dealerLabel) {
+    var seats = [];
+    var swapFrom = null;
+    var hint = h('div', { class: 'hint' });
+    var dealerName = h('b', {});
+
+    function teamName(t) { return model.teams[t] || (t ? 'Вие' : 'Ние'); }
+    function fallback(i) { return teamName(i % 2) + ' ' + (i < 2 ? 1 : 2); }
+
+    function refresh(force) {
+      seats.forEach(function (s, i) {
+        if (force || s.input !== document.activeElement) s.input.value = model.players[i] || '';
+        s.input.placeholder = fallback(i);
+        s.tag.textContent = teamName(i % 2);
+        s.el.classList.toggle('is-dealer', model.dealer === i);
+        s.el.classList.toggle('picked', swapFrom === i);
+        s.dealerBtn.setAttribute('aria-pressed', String(model.dealer === i));
+        s.swapBtn.setAttribute('aria-pressed', String(swapFrom === i));
+      });
+      dealerName.textContent = model.players[model.dealer] || fallback(model.dealer);
+      hint.textContent = swapFrom === null ? 'Плъзни ⠿ или натисни ⇄, за да размениш местата' : 'Избери с кого да размениш „' + (model.players[swapFrom] || fallback(swapFrom)) + '“';
+    }
+
+    function swap(a, b) {
+      var t = model.players[a];
+      model.players[a] = model.players[b];
+      model.players[b] = t;
+      // маркерът за раздаващия следва човека, не мястото
+      if (model.dealer === a) model.dealer = b; else if (model.dealer === b) model.dealer = a;
+      swapFrom = null;
+      refresh(true);
+    }
+
+    function onSwapButton(i) {
+      if (swapFrom === null) swapFrom = i;
+      else if (swapFrom === i) swapFrom = null;
+      else { swap(swapFrom, i); return; }
+      refresh();
+    }
+
+    function seatAt(x, y, except) {
+      for (var j = 0; j < 4; j++) {
+        if (j === except) continue;
+        var r = seats[j].el.getBoundingClientRect();
+        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return j;
+      }
+      return null;
+    }
+
+    function startDrag(e, i) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      var handle = seats[i].drag, el = seats[i].el;
+      var sx = e.clientX, sy = e.clientY, over = null, moved = false;
+      try { handle.setPointerCapture(e.pointerId); } catch (err) { /* не е критично */ }
+      function move(ev) {
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+        moved = true;
+        el.classList.add('dragging');
+        el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        var j = seatAt(ev.clientX, ev.clientY, i);
+        if (j !== over) {
+          if (over !== null) seats[over].el.classList.remove('drop');
+          over = j;
+          if (j !== null) seats[j].el.classList.add('drop');
+        }
+      }
+      function end(ev) {
+        handle.removeEventListener('pointermove', move);
+        handle.removeEventListener('pointerup', end);
+        handle.removeEventListener('pointercancel', end);
+        el.classList.remove('dragging');
+        el.style.transform = '';
+        if (over !== null) seats[over].el.classList.remove('drop');
+        if (ev.type === 'pointerup' && over !== null) swap(i, over);
+      }
+      handle.addEventListener('pointermove', move);
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+    }
+
+    function makeSeat(i) {
+      var input = h('input', {
+        type: 'text', maxlength: 18, list: 'player-names', autocomplete: 'off', 'aria-label': 'Име на играч, място ' + (i + 1),
+        oninput: function (e) { model.players[i] = e.target.value.trim(); refresh(); }
+      });
+      var dealerBtn = btn('🃏', 'seat-btn dealer', function () { model.dealer = i; refresh(); }, { 'aria-label': dealerLabel, title: dealerLabel });
+      var swapBtn = btn('⇄', 'seat-btn swap', function () { onSwapButton(i); }, { 'aria-label': 'Размени с друг играч', title: 'Размени' });
+      var tag = h('span', { class: 'tag' });
+      var drag = h('div', { class: 'drag', title: 'Плъзни към друго място', onpointerdown: function (e) { startDrag(e, i); } }, h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿'), tag);
+      var el = h('div', { class: 'seat team' + (i % 2) + ' pos-' + SEAT_POS[i] },
+        h('span', { class: 'badge' }, dealerLabel),
+        h('div', { class: 'seat-btns' }, dealerBtn, swapBtn), input, drag);
+      seats[i] = { el: el, input: input, tag: tag, drag: drag, dealerBtn: dealerBtn, swapBtn: swapBtn };
+      return el;
+    }
+
+    var teamInputs = [0, 1].map(function (t) {
+      return h('input', { type: 'text', maxlength: 18, value: model.teams[t], placeholder: t ? 'Вие' : 'Ние', 'aria-label': 'Име на отбор ' + (t + 1),
+        oninput: function (e) { model.teams[t] = e.target.value.trim(); refresh(); } });
+    });
+
+    var table = h('div', { class: 'table' },
+      [2, 3, 1, 0].map(makeSeat),
+      h('div', { class: 'center', title: dealerLabel + ' (играта върви обратно на часовника)' }, h('span', { class: 'turn', 'aria-hidden': 'true' }, '↺'), h('span', { 'aria-hidden': 'true' }, '🃏'), dealerName));
+    var el = h('div', { class: 'picker' },
+      h('datalist', { id: 'player-names' }, store.names.map(function (n) { return h('option', { value: n }); })),
+      h('div', { class: 'team-names' },
+        h('label', { class: 'team0' }, 'Отбор 1', teamInputs[0]),
+        h('label', { class: 'team1' }, 'Отбор 2', teamInputs[1])),
+      table, hint);
+    refresh(true);
+    return el;
+  }
+
   /* ---------- нова игра ---------- */
   function newScreen() {
     var last = store.lastSetup;
-    var teams = last ? last.teams.slice() : ['Ние', 'Вие'];
-    var players = last ? last.players.slice() : ['', '', '', ''];
+    var model = {
+      teams: last ? last.teams.slice() : ['Ние', 'Вие'],
+      players: last ? [0, 1, 2, 3].map(function (i) { return last.players[i] || ''; }) : ['', '', '', ''],
+      dealer: 0
+    };
     var target = store.settings.target;
-    var first = 0;
-    function input(value, ph, set, list) {
-      return h('input', { type: 'text', value: value, placeholder: ph, maxlength: 18, list: list, oninput: function (e) { set(e.target.value.trim()); updateDealers(); } });
-    }
     var targetRow = h('div', { class: 'seg' }, [101, 151, 301, 501].map(function (t) {
       return btn(t, t === target ? 'on' : '', function (e) {
         target = t;
         targetRow.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === e.currentTarget); });
       });
     }));
-    var dealerSel = h('select', { onchange: function (e) { first = +e.target.value; } },
-      [0, 1, 2, 3].map(function (i) { return h('option', { value: i }); }));
-    // имената в списъка следват въведеното; без име – „отбор + номер“
-    function updateDealers() {
-      var names = playerOrder({ players: players, teams: [teams[0] || 'Ние', teams[1] || 'Вие'] });
-      Array.prototype.forEach.call(dealerSel.options, function (o, i) { o.textContent = names[i]; });
-    }
-    updateDealers();
 
     return [header('Нова игра', function () { go('home'); }),
       h('main', {},
-        h('datalist', { id: 'player-names' }, store.names.map(function (n) { return h('option', { value: n }); })),
-        [0, 1].map(function (t) {
-          return h('section', { class: 'card team' + t },
-            h('label', {}, 'Отбор ' + (t + 1), input(teams[t], t ? 'Вие' : 'Ние', function (v) { teams[t] = v; })),
-            h('div', { class: 'row' },
-              input(players[t], 'Играч 1 (по избор)', function (v) { players[t] = v; }, 'player-names'),
-              input(players[t + 2], 'Играч 2 (по избор)', function (v) { players[t + 2] = v; }, 'player-names')));
-        }),
-        h('section', { class: 'card' },
-          h('h2', {}, 'Играе се до'), targetRow,
-          h('label', {}, 'Пръв раздава', dealerSel)),
+        h('section', { class: 'card' }, h('h2', {}, 'Играчи на масата'), seatPicker(model, 'Първи раздава')),
+        h('section', { class: 'card' }, h('h2', {}, 'Играе се до'), targetRow),
         btn('Започни', 'btn primary big', function () {
+          var teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
           var g = {
-            id: uid(), created: Date.now(), teams: [teams[0] || 'Ние', teams[1] || 'Вие'], players: players,
-            target: target, capoNoExit: store.settings.capoNoExit, ntCapoDouble: store.settings.ntCapoDouble, firstDealer: first, deals: []
+            id: uid(), created: Date.now(), teams: teams, players: model.players.slice(),
+            target: target, capoNoExit: store.settings.capoNoExit, ntCapoDouble: store.settings.ntCapoDouble, firstDealer: model.dealer, deals: []
           };
           store.games.unshift(g);
           store.currentId = g.id;
-          store.lastSetup = { teams: g.teams.slice(), players: players.slice() };
-          rememberNames(store, players);
+          store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
+          rememberNames(store, g.players);
           save();
           go('game');
         }))];
@@ -275,28 +379,22 @@
   /* ---------- редакция на имената в текущата игра ---------- */
   function namesScreen() {
     var g = game();
-    var teams = g.teams.slice();
-    var players = [0, 1, 2, 3].map(function (i) { return g.players[i] || ''; });
-    function input(value, ph, set, list) {
-      return h('input', { type: 'text', value: value, placeholder: ph, maxlength: 18, list: list,
-        oninput: function (e) { set(e.target.value.trim()); } });
-    }
+    var model = {
+      teams: g.teams.slice(),
+      players: [0, 1, 2, 3].map(function (i) { return g.players[i] || ''; }),
+      dealer: (g.firstDealer + g.deals.length) % 4 // кой раздава следващото раздаване
+    };
     function back() { go('game'); }
-    return [header('Имена', back),
+    return [header('Имена и места', back),
       h('main', {},
-        h('datalist', { id: 'player-names' }, store.names.map(function (n) { return h('option', { value: n }); })),
-        [0, 1].map(function (t) {
-          return h('section', { class: 'card team' + t },
-            h('label', {}, 'Отбор ' + (t + 1), input(teams[t], t ? 'Вие' : 'Ние', function (v) { teams[t] = v; })),
-            h('div', { class: 'row' },
-              input(players[t], 'Играч 1 (по избор)', function (v) { players[t] = v; }, 'player-names'),
-              input(players[t + 2], 'Играч 2 (по избор)', function (v) { players[t + 2] = v; }, 'player-names')));
-        }),
+        h('section', { class: 'card' }, seatPicker(model, 'Раздава')),
+        h('p', { class: 'muted center' }, 'Точките остават при отборите. Разменен играч минава в другия отбор.'),
         btn('Запази', 'btn primary big', function () {
-          g.teams = [teams[0] || 'Ние', teams[1] || 'Вие'];
-          g.players = players;
-          store.lastSetup = { teams: g.teams.slice(), players: players.slice() };
-          rememberNames(store, players);
+          g.teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
+          g.players = model.players.slice();
+          g.firstDealer = (((model.dealer - g.deals.length) % 4) + 4) % 4;
+          store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
+          rememberNames(store, g.players);
           save();
           back();
         }),
