@@ -364,7 +364,8 @@
         finished ? null : h('span', {}, '🃏 Раздава: ', h('b', {}, dealerName(g))),
         s.hanging ? h('span', { class: 'hang' }, 'Висящи: ' + s.hanging) : null,
         series[0] + series[1] ? h('span', {}, 'Победи: ' + series.join(' : ')) : null,
-        btn('✏️ Имена', 'link', function () { go('names'); })),
+        btn('✏️ Имена', 'link', function () { go('names'); }),
+        btn('✕ Прекрати', 'link danger-link', endGame)),
       status,
       h('main', { class: 'has-footer' },
         rows.length ? h('ul', { class: 'history' }, rows) : h('p', { class: 'muted center' }, 'Още няма раздавания.')),
@@ -375,6 +376,29 @@
             btn('Ръчно', 'btn', function () { go('manual', { index: null }); }),
             btn('+ Раздаване', 'btn primary grow', function () { startDeal(null); })])
     ];
+  }
+
+  // Прекратяване на играта: или се запазва в „Запазени игри“ за по-късно, или се изтрива
+  function endGame() {
+    var g = game();
+    var s = state(g);
+    dialog.replaceChildren(
+      h('h3', {}, 'Прекратяване на играта'),
+      h('p', {}, g.teams[0] + ' ' + s.totals[0] + ' : ' + s.totals[1] + ' ' + g.teams[1]),
+      h('div', { class: 'col' },
+        btn('Запази и излез', 'btn primary', function () {
+          dialog.close();
+          store.currentId = null; save(); go('home');
+          toast('Играта е запазена в „Запазени игри“.');
+        }),
+        btn('Изтрий играта', 'btn danger', function () {
+          dialog.close();
+          store.games = store.games.filter(function (x) { return x.id !== g.id; });
+          store.currentId = null; save(); go('home');
+          toast('Играта е изтрита.');
+        }),
+        btn('Отказ', 'btn', function () { dialog.close(); })));
+    dialog.showModal();
   }
 
   function undo() {

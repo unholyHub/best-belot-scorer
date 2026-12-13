@@ -183,3 +183,6 @@ dialog > * + * { margin-top: 12px; }
 .center b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .center .turn { font-size: 2.2rem; line-height: 1; opacity: .8; }
 .picker .hint { text-align: center; color: var(--muted); font-size: .85rem; min-height: 1.2em; }
+
+.col { display: flex; flex-direction: column; gap: 8px; }
+.danger-link { color: var(--red); }
