@@ -179,9 +179,9 @@ dialog > * + * { margin-top: 12px; }
 .seat.drop { outline: 3px solid var(--accent); outline-offset: 3px; }
 .seat.dragging { z-index: 20; cursor: grabbing; opacity: .95; box-shadow: 0 12px 28px rgba(0, 0, 0, .5); }
 .seat.dragging .drag { cursor: grabbing; }
-.center { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; text-align: center; color: #fff; font-size: .8rem; }
-.center b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.center .turn { font-size: 2.2rem; line-height: 1; opacity: .8; }
+.table-center { grid-area: 2 / 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; text-align: center; color: #fff; font-size: .8rem; }
+.table-center b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table-center .turn { font-size: 2.2rem; line-height: 1; opacity: .8; }
 .picker .hint { text-align: center; color: var(--muted); font-size: .85rem; min-height: 1.2em; }
 
 .col { display: flex; flex-direction: column; gap: 8px; }

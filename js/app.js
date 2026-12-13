@@ -264,7 +264,7 @@
 
     var table = h('div', { class: 'table' },
       [2, 3, 1, 0].map(makeSeat),
-      h('div', { class: 'center', title: dealerLabel + ' (играта върви обратно на часовника)' }, h('span', { class: 'turn', 'aria-hidden': 'true' }, '↺'), h('span', { 'aria-hidden': 'true' }, '🃏'), dealerName));
+      h('div', { class: 'table-center', title: dealerLabel + ' (играта върви обратно на часовника)' }, h('span', { class: 'turn', 'aria-hidden': 'true' }, '↺'), h('span', { 'aria-hidden': 'true' }, '🃏'), dealerName));
     var el = h('div', { class: 'picker' },
       h('datalist', { id: 'player-names' }, store.names.map(function (n) { return h('option', { value: n }); })),
       h('div', { class: 'team-names' },
