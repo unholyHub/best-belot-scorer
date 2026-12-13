@@ -164,7 +164,7 @@
         s.swapBtn.setAttribute('aria-pressed', String(swapFrom === i));
       });
       dealerName.textContent = model.players[model.dealer] || fallback(model.dealer);
-      hint.textContent = swapFrom === null ? 'Плъзни ⠿ или натисни ⇄, за да размениш местата' : 'Избери с кого да размениш „' + (model.players[swapFrom] || fallback(swapFrom)) + '“';
+      hint.textContent = swapFrom === null ? 'Плъзни играч върху друг или натисни ⇄, за да размениш' : 'Избери с кого да размениш „' + (model.players[swapFrom] || fallback(swapFrom)) + '“';
     }
 
     function swap(a, b) {
@@ -193,17 +193,27 @@
       return null;
     }
 
+    // Цялата карта се влачи, откъдето и да е хваната. Обикновено докосване на поле или бутон работи нормално:
+    // влаченето започва едва след преместване с няколко пиксела.
+    var suppressClick = false;
     function startDrag(e, i) {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      e.preventDefault();
-      var handle = seats[i].drag, el = seats[i].el;
-      var sx = e.clientX, sy = e.clientY, over = null, moved = false;
-      try { handle.setPointerCapture(e.pointerId); } catch (err) { /* не е критично */ }
+      var t = e.target;
+      if (t.closest && t.closest('input') === document.activeElement) return; // в момента се пише – не пречим на курсора
+      var el = seats[i].el;
+      var sx = e.clientX, sy = e.clientY, over = null, moved = false, id = e.pointerId;
       function move(ev) {
+        if (ev.pointerId !== id) return;
         var dx = ev.clientX - sx, dy = ev.clientY - sy;
-        if (!moved && Math.abs(dx) + Math.abs(dy) < 6) return;
-        moved = true;
-        el.classList.add('dragging');
+        if (!moved) {
+          if (Math.abs(dx) + Math.abs(dy) < 8) return;
+          moved = true;
+          try { el.setPointerCapture(id); } catch (err) { /* не е критично */ }
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          if (window.getSelection) window.getSelection().removeAllRanges();
+          el.classList.add('dragging');
+        }
+        ev.preventDefault();
         el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
         var j = seatAt(ev.clientX, ev.clientY, i);
         if (j !== over) {
@@ -213,17 +223,21 @@
         }
       }
       function end(ev) {
-        handle.removeEventListener('pointermove', move);
-        handle.removeEventListener('pointerup', end);
-        handle.removeEventListener('pointercancel', end);
+        if (ev.pointerId !== id) return;
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', end);
+        el.removeEventListener('pointercancel', end);
+        if (!moved) return;
         el.classList.remove('dragging');
         el.style.transform = '';
         if (over !== null) seats[over].el.classList.remove('drop');
+        suppressClick = true;                       // пускането не бива да натисне бутон
+        setTimeout(function () { suppressClick = false; }, 0);
         if (ev.type === 'pointerup' && over !== null) swap(i, over);
       }
-      handle.addEventListener('pointermove', move);
-      handle.addEventListener('pointerup', end);
-      handle.addEventListener('pointercancel', end);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', end);
+      el.addEventListener('pointercancel', end);
     }
 
     function makeSeat(i) {
@@ -234,8 +248,9 @@
       var dealerBtn = btn('🃏', 'seat-btn dealer', function () { model.dealer = i; refresh(); }, { 'aria-label': dealerLabel, title: dealerLabel });
       var swapBtn = btn('⇄', 'seat-btn swap', function () { onSwapButton(i); }, { 'aria-label': 'Размени с друг играч', title: 'Размени' });
       var tag = h('span', { class: 'tag' });
-      var drag = h('div', { class: 'drag', title: 'Плъзни към друго място', onpointerdown: function (e) { startDrag(e, i); } }, h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿'), tag);
-      var el = h('div', { class: 'seat team' + (i % 2) + ' pos-' + SEAT_POS[i] },
+      var drag = h('div', { class: 'drag' }, h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿'), tag);
+      var el = h('div', { class: 'seat team' + (i % 2) + ' pos-' + SEAT_POS[i], title: 'Плъзни към друго място, за да размените', onpointerdown: function (e) { startDrag(e, i); },
+        onclick: function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } } },
         h('span', { class: 'badge' }, dealerLabel),
         h('div', { class: 'seat-btns' }, dealerBtn, swapBtn), input, drag);
       seats[i] = { el: el, input: input, tag: tag, drag: drag, dealerBtn: dealerBtn, swapBtn: swapBtn };
