@@ -453,6 +453,9 @@
     go('deal', { index: index, stage: dealSteps().stage });
   }
 
+  var ANN_ORDER = ['belot', 'terca'].map(function (id) { return B.ANNOUNCES.filter(function (a) { return a.id === id; })[0]; })
+    .concat(B.ANNOUNCES.filter(function (a) { return a.id !== 'belot' && a.id !== 'terca'; }));
+
   function annCount() {
     return [0, 1].reduce(function (n, t) { return n + Object.keys(draft.announces[t] || {}).length; }, 0);
   }
@@ -552,7 +555,8 @@
         }),
         draft.annMode === 'some' ? [
           h('div', { class: 'ann head' }, h('b', { class: 'team0' }, g.teams[0]), h('span', {}), h('b', { class: 'team1' }, g.teams[1])),
-          B.ANNOUNCES.map(function (a, i) {
+          // белотът и терцата са най-чести – показват се най-отгоре
+          ANN_ORDER.map(function (a, i) {
             var max = B.announceMax(a, draft.contract);
             var used = (draft.announces[0][a.id] || 0) + (draft.announces[1][a.id] || 0);
             function stepper(t) {
