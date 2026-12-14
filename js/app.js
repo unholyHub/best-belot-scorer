@@ -1,4 +1,4 @@
-/* Белот Брояч – интерфейс. Всичко се пази в localStorage. */
+/* Belot Scorer – интерфейс. Всичко се пази в localStorage. */
 (function () {
   'use strict';
   var B = window.Belot;
@@ -112,7 +112,7 @@
     return [
       h('div', { class: 'hero' },
         h('div', { class: 'logo' }, ['spades', 'hearts', 'diamonds', 'clubs'].map(suitSpan)),
-        h('h1', {}, 'Белот Брояч')),
+        h('h1', {}, 'Belot Scorer')),
       h('main', {},
         cur && state(cur).winner === null ? btn('Продължи: ' + cur.teams.join(' – ') + '  ' + state(cur).totals.join(':'), 'btn primary big', function () { go('game'); }) : null,
         btn('Нова игра', 'btn big' + (cur && state(cur).winner === null ? '' : ' primary'), function () { go('new'); }),
@@ -313,18 +313,33 @@
   /* ---------- игра ---------- */
   var OUTCOMES = { made: 'изкарана', inside: 'вътре', hanging: 'висяща', pass: 'всички пас', manual: 'ръчно' };
 
+  // Отборът се разпознава по играчите си, без значение кой е „играч 1“ или „2“ и на кое място седят.
+  // Ако отборът няма въведени играчи, разпознава се по името му.
+  function norm(s) { return String(s || '').trim().toLowerCase(); }
+  function teamKey(g, t) {
+    var names = [g.players[t], g.players[t + 2]].map(norm).filter(Boolean).sort();
+    return names.length ? 'p:' + names.join('|') : 't:' + norm(g.teams[t]);
+  }
+  // Победи в завършени игри само между същите два отбора (в която и да е посока).
+  function seriesFor(g) {
+    var k = [teamKey(g, 0), teamKey(g, 1)], res = [0, 0];
+    if (k[0] === k[1]) return res;
+    store.games.forEach(function (x) {
+      var w = state(x).winner;
+      if (w === null) return;
+      var xk = [teamKey(x, 0), teamKey(x, 1)];
+      if (xk[0] === k[0] && xk[1] === k[1]) res[w]++;
+      else if (xk[0] === k[1] && xk[1] === k[0]) res[1 - w]++;
+    });
+    return res;
+  }
+
   function gameScreen() {
     var g = game();
     if (!g) return homeScreen();
     var s = state(g);
     var finished = s.winner !== null;
-    var series = [0, 0];
-    store.games.forEach(function (x) {
-      if (x.teams[0] === g.teams[0] && x.teams[1] === g.teams[1]) {
-        var w = state(x).winner;
-        if (w !== null) series[w]++;
-      }
-    });
+    var series = seriesFor(g);
 
     var board = h('div', { class: 'board' }, [0, 1].map(function (t) {
       return h('div', { class: 'side team' + t + (s.winner === t ? ' winner' : '') },

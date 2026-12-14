@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Белот Брояч",
-  "short_name": "Белот",
+  "name": "Best Belot Scorer",
+  "short_name": "Best Belot Scorer",
   "description": "Отчитане на резултата при белот. Работи офлайн.",
   "lang": "bg",
   "start_url": "./",
