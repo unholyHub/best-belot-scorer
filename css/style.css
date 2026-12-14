@@ -1,15 +1,18 @@
 :root {
-  --bg: #f2f0e9; --card: #fff; --text: #17221d; --muted: #68756e; --line: #dcd8cc;
-  --felt: #0f3d2e; --accent: #c8922a; --t0: #146c4e; --t1: #9a3b5e; --red: #c62839; --btn: #ebe8de;
+  --bg: #f2f0e9; --card: #fff; --tile: #fff; --text: #17221d; --muted: #68756e; --line: #dcd8cc; --btn-line: transparent; --edge: #dcd8cc;
+  --felt: #0f3d2e; --sel: #0f3d2e; --accent: #c8922a; --t0: #146c4e; --t1: #9a3b5e; --red: #c62839; --btn: #ebe8de; --link: #0f6a4c;
+  --toast: #111; --toast-text: #fff; color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0e1713; --card: #17241e; --text: #eef2ef; --muted: #93a39a; --line: #2b3d34;
-  --felt: #0a2c21; --accent: #e0a93a; --t0: #4fd1a0; --t1: #f08bb0; --red: #ff6675; --btn: #223329;
+  --bg: #0b120f; --card: #17261e; --tile: #1f3329; --text: #f0f4f1; --muted: #a6b6ad; --line: #34493e; --btn-line: #4a6555; --edge: #4a6555;
+  --felt: #0d3a2a; --sel: #2a7d5d; --accent: #e0a93a; --t0: #4fd1a0; --t1: #f08bb0; --red: #ff7a88; --btn: #2b4136; --link: #8fd8bb;
+  --toast: #e8efe9; --toast-text: #0b120f; color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0e1713; --card: #17241e; --text: #eef2ef; --muted: #93a39a; --line: #2b3d34;
-    --felt: #0a2c21; --accent: #e0a93a; --t0: #4fd1a0; --t1: #f08bb0; --red: #ff6675; --btn: #223329;
+    --bg: #0b120f; --card: #17261e; --tile: #1f3329; --text: #f0f4f1; --muted: #a6b6ad; --line: #34493e; --btn-line: #4a6555; --edge: #4a6555;
+  --felt: #0d3a2a; --sel: #2a7d5d; --accent: #e0a93a; --t0: #4fd1a0; --t1: #f08bb0; --red: #ff7a88; --btn: #2b4136; --link: #8fd8bb;
+  --toast: #e8efe9; --toast-text: #0b120f; color-scheme: dark;
   }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -48,7 +51,7 @@ small { font-size: .78rem; font-weight: 400; }
 .grow { flex: 1; }
 
 label { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; font-weight: 600; }
-input[type=text], input[type=number], select { width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 1rem; }
+input[type=text], input[type=number], select { width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 10px; background: var(--bg); font-size: 1rem; }
 .check { flex-direction: row; align-items: center; gap: 10px; min-height: 40px; font-size: 1rem; font-weight: 400; }
 .check input { width: 22px; height: 22px; accent-color: var(--accent); }
 
@@ -57,11 +60,11 @@ input[type=text], input[type=number], select { width: 100%; min-height: 46px; pa
 
 .seg { display: flex; gap: 4px; background: var(--btn); border-radius: 12px; padding: 4px; }
 .seg button { flex: 1; min-width: 0; min-height: 42px; border-radius: 9px; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; }
-.seg button.on { background: var(--felt); color: #fff; font-weight: 700; }
+.seg button.on { background: var(--sel); color: #fff; font-weight: 700; }
 .seg.teams button { min-height: 50px; font-size: 1rem; }
 
 .contracts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.contracts button { display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 12px; border: 2px solid var(--line); }
+.contracts button { display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 12px; border: 2px solid var(--line); background: var(--tile); }
 .contracts .suit { display: flex; align-items: center; justify-content: center; height: 40px; }
 .contracts .suit img { width: 34px; height: 34px; }
 .contracts .suit-nt img, .contracts .suit-at img { width: auto; height: 40px; }
@@ -71,7 +74,7 @@ input[type=text], input[type=number], select { width: 100%; min-height: 46px; pa
 .suit-nt img, .suit-at img { padding: 0; }
 
 .split { display: flex; gap: 8px; }
-.split button { flex: 1; min-width: 0; border: 2px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; align-items: center; color: var(--team); }
+.split button { flex: 1; min-width: 0; background: var(--tile); border: 2px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; align-items: center; color: var(--team); }
 .split button b { font-size: 2.2rem; line-height: 1.2; }
 .split button.on { border-color: var(--team); background: var(--btn); }
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -121,10 +124,10 @@ tr.sum { font-weight: 800; font-size: 1.15rem; }
 .saved .open { flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; padding: 6px 0; }
 .saved .icon { font-size: 1.2rem; }
 
-dialog { margin: auto; width: min(360px, 92vw); border: 0; border-radius: 16px; padding: 18px; background: var(--card); color: var(--text); }
+dialog { margin: auto; width: min(360px, 92vw); border: 1px solid var(--edge); border-radius: 16px; padding: 18px; background: var(--card); color: var(--text); }
 dialog::backdrop { background: rgba(0,0,0,.55); }
 dialog > * + * { margin-top: 12px; }
-#toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: #111; color: #fff; padding: 10px 16px; border-radius: 10px; max-width: 90vw; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
+#toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); background: var(--toast); color: var(--toast-text); padding: 10px 16px; border-radius: 10px; max-width: 90vw; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 10; }
 #toast.show { opacity: .95; }
 [hidden] { display: none !important; }
 
@@ -141,7 +144,7 @@ dialog > * + * { margin-top: 12px; }
 /* въвеждане на раздаване на стъпки */
 .steps { display: flex; gap: 6px; list-style: none; }
 .steps li { flex: 1; text-align: center; font-size: .8rem; padding: 6px 2px; border-radius: 10px; background: var(--btn); color: var(--muted); border: 2px solid transparent; }
-.steps li.done { background: var(--felt); color: #fff; }
+.steps li.done { background: var(--sel); color: #fff; }
 .steps li.done::before { content: '✓ '; }
 .steps li.now { border-color: var(--accent); color: var(--text); font-weight: 700; }
 .card[id^="step"] { scroll-margin-top: 12px; }
@@ -250,3 +253,16 @@ a.btn.primary { color: #1d1503; }
   .hero .logo .suit, .hero h1, .hero.play .logo .suit, .hero.play h1, #splash .s-cards img, #splash .s-title { animation: none; }
   .hero h1 { background: none; color: #fff; }
 }
+
+/* контраст: ръбове на бутоните (видими най-вече в тъмна тема) и цвят на връзките */
+.btn, .pad button, .step button, .seat-btn, .drag, .banner, .seg, .steps li, .deal { box-shadow: inset 0 0 0 1px var(--btn-line); }
+.contracts button, .split button { border-color: var(--edge); }
+.contracts button.on, .split button.on { border-color: var(--accent); }
+.split button.on { border-color: var(--team); }
+.seg button { box-shadow: none; }
+.btn.primary, .btn.accent, .seat-btn[aria-pressed="true"], .banner.win { box-shadow: none; }
+a { color: var(--link); }
+a.btn { color: inherit; }
+a.btn.primary { color: #1d1503; }
+.card a:not(.btn), .share-url { color: var(--link); }
+.muted a { color: var(--link); }
