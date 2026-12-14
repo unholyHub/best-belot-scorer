@@ -266,3 +266,7 @@ a.btn { color: inherit; }
 a.btn.primary { color: #1d1503; }
 .card a:not(.btn), .share-url { color: var(--link); }
 .muted a { color: var(--link); }
+
+/* +/− в анонсите: ясни и върху сивите редове */
+.step button { background: var(--tile); color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--edge); }
+.step button:disabled { opacity: .4; }
