@@ -270,3 +270,11 @@ a.btn.primary { color: #1d1503; }
 /* +/− в анонсите: ясни и върху сивите редове */
 .step button { background: var(--tile); color: var(--text); font-weight: 700; box-shadow: inset 0 0 0 1px var(--edge); }
 .step button:disabled { opacity: .4; }
+
+/* бутони в горната лента (назад, отмяна) */
+.top .icon.nav { width: 44px; background: rgba(255, 255, 255, .13); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+  border-radius: 14px; transition: background .15s, transform .1s; }
+.top .icon.nav:hover { background: rgba(255, 255, 255, .22); }
+.top .icon.nav:active { background: rgba(255, 255, 255, .3); transform: scale(.94); }
+.top .icon.nav:disabled { opacity: .35; background: rgba(255, 255, 255, .06); }
+.top .icon.ghost { width: 44px; }

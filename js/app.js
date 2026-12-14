@@ -4,7 +4,7 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v26';
+  var VERSION = 'v27';
   var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -116,6 +116,7 @@
     deal: '<rect x="3.5" y="6" width="10.5" height="14" rx="2.2" transform="rotate(-10 8.7 13)"/><path d="M15.5 5.5a4.5 4.5 0 0 1 4.5 4.5M15.5 2.8A7.2 7.2 0 0 1 22.7 10"/>',
     undo: '<path d="M9 7 4.5 11.5 9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-3"/>',
     turn: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4 3.8v3.7h3.7"/>',
+    back: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
     install: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M12 7.5v6.5M9.2 11.5 12 14.3l2.8-2.8M10.5 18.5h3"/>'
   };
   function icon(name, size) {
@@ -128,7 +129,7 @@
   function header(title, back, right) {
     currentBack = back || null;
     return h('header', { class: 'top' },
-      back ? btn('‹', 'icon', back, { 'aria-label': 'Назад' }) : h('span', { class: 'icon ghost' }),
+      back ? btn(icon('back', 26), 'icon nav', back, { 'aria-label': 'Назад' }) : h('span', { class: 'icon ghost' }),
       h('h1', {}, title),
       right || h('span', { class: 'icon ghost' }));
   }
@@ -412,7 +413,7 @@
 
     return [
       header('До ' + g.target, function () { go('home'); },
-        btn(icon('undo', 24), 'icon', undo, { 'aria-label': 'Отмени последното раздаване', disabled: !g.deals.length })),
+        btn(icon('undo', 24), 'icon nav', undo, { 'aria-label': 'Отмени последното раздаване', disabled: !g.deals.length })),
       board,
       h('div', { class: 'info' },
         finished ? null : h('span', { class: 'dealer-line' }, icon('deal', 18), ' Раздава: ', h('b', {}, dealerName(g))),
