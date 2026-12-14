@@ -4,7 +4,7 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v19';
+  var VERSION = 'v20';
   var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -100,6 +100,21 @@
   function suitSpan(id) {
     return h('span', { class: 'suit suit-' + id, title: B.CONTRACTS[id].label }, suitIcon(id));
   }
+  // Свои икони за менютата: линейни, 24×24, наследяват цвета на текста
+  var ICONS = {
+    play: '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>',
+    plus: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+    cards: '<rect x="3.5" y="7" width="11" height="14" rx="2.2"/><path d="M8 7V5.7A2.2 2.2 0 0 1 10.2 3.5h8.1a2.2 2.2 0 0 1 2.2 2.2v9.6a2.2 2.2 0 0 1-2.2 2.2H15"/>',
+    sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    book: '<path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19M9 8h6"/>',
+    qr: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 20h3v-2"/>',
+    install: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M12 7.5v6.5M9.2 11.5 12 14.3l2.8-2.8M10.5 18.5h3"/>'
+  };
+  function icon(name) {
+    var span = h('span', { class: 'ico', 'aria-hidden': 'true' });
+    span.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+    return span;
+  }
   function header(title, back, right) {
     return h('header', { class: 'top' },
       back ? btn('‹', 'icon', back, { 'aria-label': 'Назад' }) : h('span', { class: 'icon ghost' }),
@@ -122,13 +137,13 @@
         h('div', { class: 'logo' }, ['spades', 'hearts', 'diamonds', 'clubs'].map(suitSpan)),
         h('h1', {}, 'Belot Scorer')),
       h('main', {},
-        cur && state(cur).winner === null ? btn('Продължи: ' + cur.teams.join(' – ') + '  ' + state(cur).totals.join(':'), 'btn primary big', function () { go('game'); }) : null,
-        btn('Нова игра', 'btn big' + (cur && state(cur).winner === null ? '' : ' primary'), function () { go('new'); }),
-        btn('Запазени игри (' + store.games.length + ')', 'btn big', function () { go('games'); }),
-        btn('Настройки', 'btn big', function () { go('settings'); }),
-        btn('Правила на точкуването', 'btn big', function () { go('rules'); }),
-        btn('📤 Сподели приложението', 'btn big', function () { go('share'); }),
-        !standalone ? btn('📲 Инсталирай приложението', 'btn big accent', install) : null,
+        cur && state(cur).winner === null ? btn([icon('play'), 'Продължи: ' + cur.teams.join(' – ') + '  ' + state(cur).totals.join(':')], 'btn primary big ic', function () { go('game'); }) : null,
+        btn([icon('plus'), 'Нова игра'], 'btn big ic' + (cur && state(cur).winner === null ? '' : ' primary'), function () { go('new'); }),
+        btn([icon('cards'), 'Запазени игри (' + store.games.length + ')'], 'btn big ic', function () { go('games'); }),
+        btn([icon('sliders'), 'Настройки'], 'btn big ic', function () { go('settings'); }),
+        btn([icon('book'), 'Правила на точкуването'], 'btn big ic', function () { go('rules'); }),
+        btn([icon('qr'), 'Сподели приложението'], 'btn big ic', function () { go('share'); }),
+        !standalone ? btn([icon('install'), 'Инсталирай приложението'], 'btn big accent ic', install) : null,
         finished.length ? h('p', { class: 'muted center' }, 'Изиграни игри: ' + finished.length) : null,
         !storageOk ? h('p', { class: 'warn' }, 'Браузърът не позволява запазване на данни.') : null)
     ];
