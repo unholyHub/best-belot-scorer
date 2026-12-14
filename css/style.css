@@ -186,3 +186,11 @@ dialog > * + * { margin-top: 12px; }
 
 .col { display: flex; flex-direction: column; gap: 8px; }
 .danger-link { color: var(--red); }
+
+/* споделяне */
+a.btn { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: inherit; }
+a.btn.primary { color: #1d1503; }
+.share { display: flex; flex-direction: column; align-items: stretch; }
+.share .qr { width: min(260px, 70vw); height: auto; aspect-ratio: 1; align-self: center; background: #fff; border-radius: 14px; padding: 6px; }
+.share-url { text-align: center; word-break: break-all; text-decoration: underline; }
+.card a:not(.btn) { text-decoration: underline; }

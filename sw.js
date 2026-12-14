@@ -1,9 +1,9 @@
 /* Офлайн кеш: първо мрежата (за да идват обновленията), при липса – кешът. */
-const CACHE = 'belot-v18';
+const CACHE = 'belot-v19';
 const FILES = [
   './', 'index.html', 'css/style.css', 'js/scoring.js', 'js/app.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
-  'img/spades.svg', 'img/hearts.svg', 'img/diamonds.svg', 'img/clubs.svg', 'img/nt.svg', 'img/at.svg'
+  'img/spades.svg', 'img/hearts.svg', 'img/diamonds.svg', 'img/clubs.svg', 'img/nt.svg', 'img/at.svg', 'img/qr.svg', 'img/qr.png'
 ];
 
 self.addEventListener('install', (e) => {

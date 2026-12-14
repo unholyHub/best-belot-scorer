@@ -3,6 +3,14 @@
   'use strict';
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
+  var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
+  var VERSION = 'v19';
+  var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
+  var DEV = {
+    name: 'Живко Кабаиванов',
+    github: 'https://github.com/unholyHub',
+    repo: 'https://github.com/unholyHub/belotscorer'
+  };
   var app = document.getElementById('app');
   var dialog = document.getElementById('dialog');
 
@@ -119,6 +127,7 @@
         btn('Запазени игри (' + store.games.length + ')', 'btn big', function () { go('games'); }),
         btn('Настройки', 'btn big', function () { go('settings'); }),
         btn('Правила на точкуването', 'btn big', function () { go('rules'); }),
+        btn('📤 Сподели приложението', 'btn big', function () { go('share'); }),
         !standalone ? btn('📲 Инсталирай приложението', 'btn big accent', install) : null,
         finished.length ? h('p', { class: 'muted center' }, 'Изиграни игри: ' + finished.length) : null,
         !storageOk ? h('p', { class: 'warn' }, 'Браузърът не позволява запазване на данни.') : null)
@@ -136,7 +145,7 @@
       !window.isSecureContext ? 'Инсталацията изисква HTTPS адрес (или localhost).'
         : ios ? 'В Safari натисни „Сподели“ и после „Към началния екран“.'
           : 'Отвори менюто на браузъра и избери „Инсталиране на приложението“ или „Добавяне към началния екран“. Ако вече е инсталирано, отвори го от иконата.',
-      'Добре', function () {});
+      'Добре', function () { });
   }
 
   /* ---------- маса с четирима играчи на кръст (нова игра и редакция на имената) ---------- */
@@ -249,8 +258,10 @@
       var swapBtn = btn('⇄', 'seat-btn swap', function () { onSwapButton(i); }, { 'aria-label': 'Размени с друг играч', title: 'Размени' });
       var tag = h('span', { class: 'tag' });
       var drag = h('div', { class: 'drag' }, h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿'), tag);
-      var el = h('div', { class: 'seat team' + (i % 2) + ' pos-' + SEAT_POS[i], title: 'Плъзни към друго място, за да размените', onpointerdown: function (e) { startDrag(e, i); },
-        onclick: function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } } },
+      var el = h('div', {
+        class: 'seat team' + (i % 2) + ' pos-' + SEAT_POS[i], title: 'Плъзни към друго място, за да размените', onpointerdown: function (e) { startDrag(e, i); },
+        onclick: function (e) { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }
+      },
         h('span', { class: 'badge' }, dealerLabel),
         h('div', { class: 'seat-btns' }, dealerBtn, swapBtn), input, drag);
       seats[i] = { el: el, input: input, tag: tag, drag: drag, dealerBtn: dealerBtn, swapBtn: swapBtn };
@@ -258,8 +269,10 @@
     }
 
     var teamInputs = [0, 1].map(function (t) {
-      return h('input', { type: 'text', maxlength: 18, value: model.teams[t], placeholder: t ? 'Вие' : 'Ние', 'aria-label': 'Име на отбор ' + (t + 1),
-        oninput: function (e) { model.teams[t] = e.target.value.trim(); refresh(); } });
+      return h('input', {
+        type: 'text', maxlength: 18, value: model.teams[t], placeholder: t ? 'Вие' : 'Ние', 'aria-label': 'Име на отбор ' + (t + 1),
+        oninput: function (e) { model.teams[t] = e.target.value.trim(); refresh(); }
+      });
     });
 
     var table = h('div', { class: 'table' },
@@ -292,22 +305,22 @@
     }));
 
     return [header('Нова игра', function () { go('home'); }),
-      h('main', {},
-        h('section', { class: 'card' }, h('h2', {}, 'Играчи на масата'), seatPicker(model, 'Първи раздава')),
-        h('section', { class: 'card' }, h('h2', {}, 'Играе се до'), targetRow),
-        btn('Започни', 'btn primary big', function () {
-          var teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
-          var g = {
-            id: uid(), created: Date.now(), teams: teams, players: model.players.slice(),
-            target: target, capoNoExit: store.settings.capoNoExit, ntCapoDouble: store.settings.ntCapoDouble, firstDealer: model.dealer, deals: []
-          };
-          store.games.unshift(g);
-          store.currentId = g.id;
-          store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
-          rememberNames(store, g.players);
-          save();
-          go('game');
-        }))];
+    h('main', {},
+      h('section', { class: 'card' }, h('h2', {}, 'Играчи на масата'), seatPicker(model, 'Първи раздава')),
+      h('section', { class: 'card' }, h('h2', {}, 'Играе се до'), targetRow),
+      btn('Започни', 'btn primary big', function () {
+        var teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
+        var g = {
+          id: uid(), created: Date.now(), teams: teams, players: model.players.slice(),
+          target: target, capoNoExit: store.settings.capoNoExit, ntCapoDouble: store.settings.ntCapoDouble, firstDealer: model.dealer, deals: []
+        };
+        store.games.unshift(g);
+        store.currentId = g.id;
+        store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
+        rememberNames(store, g.players);
+        save();
+        go('game');
+      }))];
   }
 
   /* ---------- игра ---------- */
@@ -353,7 +366,7 @@
       var r = s.rows[i];
       var what = d.type === 'normal'
         ? [suitSpan(d.contract), d.double ? h('b', {}, d.double === 1 ? ' ×2' : ' ×4') : null,
-          h('small', {}, ' ' + g.teams[d.declarer])]
+        h('small', {}, ' ' + g.teams[d.declarer])]
         : h('small', {}, d.type === 'pass' ? 'пас' : 'ръчно');
       var tags = [];
       if (r.outcome === 'inside' || r.outcome === 'hanging') tags.push(OUTCOMES[r.outcome]);
@@ -388,8 +401,8 @@
         finished
           ? btn('Реванш', 'btn primary big', rematch)
           : [btn('Пас', 'btn', function () { g.deals.push({ type: 'pass' }); save(); render(); toast('Всички пас – раздава следващият.'); }),
-            btn('Ръчно', 'btn', function () { go('manual', { index: null }); }),
-            btn('+ Раздаване', 'btn primary grow', function () { startDeal(null); })])
+          btn('Ръчно', 'btn', function () { go('manual', { index: null }); }),
+          btn('+ Раздаване', 'btn primary grow', function () { startDeal(null); })])
     ];
   }
 
@@ -440,19 +453,19 @@
     };
     function back() { go('game'); }
     return [header('Имена и места', back),
-      h('main', {},
-        h('section', { class: 'card' }, seatPicker(model, 'Раздава')),
-        h('p', { class: 'muted center' }, 'Точките остават при отборите. Разменен играч минава в другия отбор.'),
-        btn('Запази', 'btn primary big', function () {
-          g.teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
-          g.players = model.players.slice();
-          g.firstDealer = (((model.dealer - g.deals.length) % 4) + 4) % 4;
-          store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
-          rememberNames(store, g.players);
-          save();
-          back();
-        }),
-        btn('Отказ', 'btn big', back))];
+    h('main', {},
+      h('section', { class: 'card' }, seatPicker(model, 'Раздава')),
+      h('p', { class: 'muted center' }, 'Точките остават при отборите. Разменен играч минава в другия отбор.'),
+      btn('Запази', 'btn primary big', function () {
+        g.teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
+        g.players = model.players.slice();
+        g.firstDealer = (((model.dealer - g.deals.length) % 4) + 4) % 4;
+        store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
+        rememberNames(store, g.players);
+        save();
+        back();
+      }),
+      btn('Отказ', 'btn big', back))];
   }
 
   /* ---------- въвеждане на раздаване ---------- */
@@ -677,17 +690,17 @@
       return h('input', { type: 'number', inputmode: 'numeric', min: -999, max: 999, step: 1, value: old ? old.score[t] : '', placeholder: '0' });
     });
     return [header('Ръчен запис', function () { go('game'); }),
-      h('main', {},
-        h('p', { class: 'muted' }, 'Въведи директно точките за таблото (напр. 16 и 0). Висящите точки не се променят.'),
-        h('section', { class: 'card row' }, [0, 1].map(function (t) { return h('label', { class: 'team' + t }, g.teams[t], inputs[t]); })),
-        btn('Запиши', 'btn primary big', function () {
-          var score = inputs.map(function (i) { return Math.trunc(+i.value || 0); });
-          if (!score[0] && !score[1]) { toast('Въведи поне един резултат.'); return; }
-          var d = { type: 'manual', score: score };
-          if (view.index === null) g.deals.push(d); else g.deals[view.index] = d;
-          save();
-          go('game');
-        }))];
+    h('main', {},
+      h('p', { class: 'muted' }, 'Въведи директно точките за таблото (напр. 16 и 0). Висящите точки не се променят.'),
+      h('section', { class: 'card row' }, [0, 1].map(function (t) { return h('label', { class: 'team' + t }, g.teams[t], inputs[t]); })),
+      btn('Запиши', 'btn primary big', function () {
+        var score = inputs.map(function (i) { return Math.trunc(+i.value || 0); });
+        if (!score[0] && !score[1]) { toast('Въведи поне един резултат.'); return; }
+        var d = { type: 'manual', score: score };
+        if (view.index === null) g.deals.push(d); else g.deals[view.index] = d;
+        save();
+        go('game');
+      }))];
   }
 
   /* ---------- детайли за раздаване ---------- */
@@ -709,42 +722,42 @@
     body.push(h('p', { class: 'center muted' }, OUTCOMES[r.outcome] + (r.collected ? ' · прибрани висящи: ' + r.collected : '') + ' · резултат след него: ' + r.totals.join(' : ')));
 
     return [header('Раздаване ' + (i + 1), function () { go('game'); }),
-      h('main', {},
-        h('section', { class: 'card' }, body),
-        d.type === 'pass' ? null : btn('Редактирай', 'btn primary big', function () {
-          if (d.type === 'manual') go('manual', { index: i }); else startDeal(i);
-        }),
-        btn('Изтрий', 'btn danger big', function () {
-          ask('Изтриване', 'Раздаването ще бъде изтрито и резултатът преизчислен.', 'Изтрий', function () {
-            g.deals.splice(i, 1); save(); go('game');
-          });
-        }))];
+    h('main', {},
+      h('section', { class: 'card' }, body),
+      d.type === 'pass' ? null : btn('Редактирай', 'btn primary big', function () {
+        if (d.type === 'manual') go('manual', { index: i }); else startDeal(i);
+      }),
+      btn('Изтрий', 'btn danger big', function () {
+        ask('Изтриване', 'Раздаването ще бъде изтрито и резултатът преизчислен.', 'Изтрий', function () {
+          g.deals.splice(i, 1); save(); go('game');
+        });
+      }))];
   }
 
   /* ---------- запазени игри ---------- */
   function gamesScreen() {
     return [header('Запазени игри', function () { go('home'); }),
-      h('main', {},
-        store.games.length ? store.games.map(function (g) {
-          var s = state(g);
-          return h('div', { class: 'card saved' },
-            btn([
-              h('b', {}, g.teams[0] + '  ' + s.totals[0] + ' : ' + s.totals[1] + '  ' + g.teams[1]),
-              h('small', { class: 'muted' }, new Date(g.created).toLocaleString('bg-BG', { dateStyle: 'medium', timeStyle: 'short' }) +
-                ' · ' + (s.winner !== null ? 'победа за ' + g.teams[s.winner] : 'незавършена'))
-            ], 'open', function () { store.currentId = g.id; save(); go('game'); }),
-            btn('🗑', 'icon', function () {
-              ask('Изтриване на игра', g.teams.join(' – ') + ' ' + s.totals.join(':'), 'Изтрий', function () {
-                store.games = store.games.filter(function (x) { return x.id !== g.id; });
-                save(); render();
-              });
-            }, { 'aria-label': 'Изтрий играта' }));
-        }) : h('p', { class: 'muted center' }, 'Няма запазени игри.'),
-        store.games.length ? btn('Изтрий всички', 'btn danger', function () {
-          ask('Изтриване', 'Всички игри ще бъдат изтрити безвъзвратно.', 'Изтрий всички', function () {
-            store.games = []; store.currentId = null; save(); render();
-          });
-        }) : null)];
+    h('main', {},
+      store.games.length ? store.games.map(function (g) {
+        var s = state(g);
+        return h('div', { class: 'card saved' },
+          btn([
+            h('b', {}, g.teams[0] + '  ' + s.totals[0] + ' : ' + s.totals[1] + '  ' + g.teams[1]),
+            h('small', { class: 'muted' }, new Date(g.created).toLocaleString('bg-BG', { dateStyle: 'medium', timeStyle: 'short' }) +
+              ' · ' + (s.winner !== null ? 'победа за ' + g.teams[s.winner] : 'незавършена'))
+          ], 'open', function () { store.currentId = g.id; save(); go('game'); }),
+          btn('🗑', 'icon', function () {
+            ask('Изтриване на игра', g.teams.join(' – ') + ' ' + s.totals.join(':'), 'Изтрий', function () {
+              store.games = store.games.filter(function (x) { return x.id !== g.id; });
+              save(); render();
+            });
+          }, { 'aria-label': 'Изтрий играта' }));
+      }) : h('p', { class: 'muted center' }, 'Няма запазени игри.'),
+      store.games.length ? btn('Изтрий всички', 'btn danger', function () {
+        ask('Изтриване', 'Всички игри ще бъдат изтрити безвъзвратно.', 'Изтрий всички', function () {
+          store.games = []; store.currentId = null; save(); render();
+        });
+      }) : null)];
   }
 
   /* ---------- настройки ---------- */
@@ -757,35 +770,37 @@
     }
     var file = h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: importData });
     return [header('Настройки', function () { go('home'); }),
-      h('main', {},
-        h('section', { class: 'card' },
-          toggle('capoNoExit', 'С капо не се излиза (за нови игри)'),
-          h('label', {}, 'Капо на без коз (за нови и текущата игра)', h('select', { onchange: function (e) {
+    h('main', {},
+      h('section', { class: 'card' },
+        toggle('capoNoExit', 'С капо не се излиза (за нови игри)'),
+        h('label', {}, 'Капо на без коз (за нови и текущата игра)', h('select', {
+          onchange: function (e) {
             st.ntCapoDouble = e.target.value === '44';
             var g = game();
             if (g && state(g).winner === null) g.ntCapoDouble = st.ntCapoDouble;
             save();
-          } }, [['35', '35 точки (капото не се удвоява)'], ['44', '44 точки (капото се удвоява)']].map(function (o) {
-            return h('option', { value: o[0], selected: (o[0] === '44') === st.ntCapoDouble }, o[1]);
-          }))),
-          toggle('wakeLock', 'Екранът да не изгасва'),
-          h('label', {}, 'Тема', h('select', { onchange: function (e) { st.theme = e.target.value; save(); applySettings(); } },
-            [['auto', 'Като на устройството'], ['light', 'Светла'], ['dark', 'Тъмна']].map(function (o) {
-              return h('option', { value: o[0], selected: st.theme === o[0] }, o[1]);
-            })))),
-        h('section', { class: 'card' },
-          h('h2', {}, 'Имена на играчи'),
-          h('p', { class: 'muted' }, store.names.length ? store.names.join(', ') : 'Няма запазени имена.'),
-          store.names.length ? btn('Изчисти имената', 'btn danger', function () {
-            ask('Изчистване', 'Запазените имена ще бъдат изтрити. Игрите остават.', 'Изчисти', function () {
-              store.names = []; delete store.lastSetup; save(); render();
-            });
-          }) : null),
-        h('section', { class: 'card' },
-          h('h2', {}, 'Архив'),
-          h('p', { class: 'muted' }, 'Данните са само на това устройство. Свали копие, за да ги прехвърлиш или възстановиш.'),
-          h('div', { class: 'row' }, btn('Свали архив', 'btn', exportData), btn('Възстанови', 'btn', function () { file.click(); })),
-          file))];
+          }
+        }, [['35', '35 точки (капото не се удвоява)'], ['44', '44 точки (капото се удвоява)']].map(function (o) {
+          return h('option', { value: o[0], selected: (o[0] === '44') === st.ntCapoDouble }, o[1]);
+        }))),
+        toggle('wakeLock', 'Екранът да не изгасва'),
+        h('label', {}, 'Тема', h('select', { onchange: function (e) { st.theme = e.target.value; save(); applySettings(); } },
+          [['auto', 'Като на устройството'], ['light', 'Светла'], ['dark', 'Тъмна']].map(function (o) {
+            return h('option', { value: o[0], selected: st.theme === o[0] }, o[1]);
+          })))),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Имена на играчи'),
+        h('p', { class: 'muted' }, store.names.length ? store.names.join(', ') : 'Няма запазени имена.'),
+        store.names.length ? btn('Изчисти имената', 'btn danger', function () {
+          ask('Изчистване', 'Запазените имена ще бъдат изтрити. Игрите остават.', 'Изчисти', function () {
+            store.names = []; delete store.lastSetup; save(); render();
+          });
+        }) : null),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Архив'),
+        h('p', { class: 'muted' }, 'Данните са само на това устройство. Свали копие, за да ги прехвърлиш или възстановиш.'),
+        h('div', { class: 'row' }, btn('Свали архив', 'btn', exportData), btn('Възстанови', 'btn', function () { file.click(); })),
+        file))];
   }
 
   function exportData() {
@@ -823,12 +838,71 @@
       return h('section', { class: 'card' }, h('h2', {}, title), h('ul', {}, items.map(function (t) { return h('li', {}, t); })));
     }
     return [header('Точкуване', function () { go('home'); }),
-      h('main', {},
-        sec('Точки в раздаване', ['Боя: 162 (16)', 'Всичко коз: 258 (26)', 'Без коз: 130 × 2 = 260 (26)', 'Капо: +90; на без коз общо 35 или 44 (избира се в Настройки)']),
-        sec('Анонси', ['Терца 20, Кварта 50, Квинта 100', 'Каре 10/Q/K/A 100, каре 9 – 150, каре J – 200', 'Белот (K+Q коз) 20', 'На без коз няма анонси', 'Поредни и карета записва само отборът с най-силните']),
-        sec('Изход', ['Изкарана: всеки записва своите точки', 'Вътре: противникът записва всичко', 'Висяща: противникът записва своите, другите остават за победителя в следващото раздаване', 'Контра ×2 / Реконтра ×4: по-силният взима всичко; при равенство всичко виси']),
-        sec('Закръгляне', ['Боя: нагоре от 6', 'Всичко коз: нагоре от 4', 'Без коз: нагоре от 5', 'Ако и двата отбора са точно на границата, нагоре отива само по-слабият']),
-        h('p', { class: 'muted' }, 'Правилата на различните компании се различават. При друг резултат използвай „Ръчно“.'))];
+    h('main', {},
+      sec('Точки в раздаване', ['Боя: 162 (16)', 'Всичко коз: 258 (26)', 'Без коз: 130 × 2 = 260 (26)', 'Капо: +90; на без коз общо 35 или 44 (избира се в Настройки)']),
+      sec('Анонси', ['Терца 20, Кварта 50, Квинта 100', 'Каре 10/Q/K/A 100, каре 9 – 150, каре J – 200', 'Белот (K+Q коз) 20', 'На без коз няма анонси', 'Поредни и карета записва само отборът с най-силните']),
+      sec('Изход', ['Изкарана: всеки записва своите точки', 'Вътре: противникът записва всичко', 'Висяща: противникът записва своите, другите остават за победителя в следващото раздаване', 'Контра ×2 / Реконтра ×4: по-силният взима всичко; при равенство всичко виси']),
+      sec('Закръгляне', ['Боя: нагоре от 6', 'Всичко коз: нагоре от 4', 'Без коз: нагоре от 5', 'Ако и двата отбора са точно на границата, нагоре отива само по-слабият']),
+      h('p', { class: 'muted' }, 'Правилата на различните компании се различават. При друг резултат използвай „Ръчно“.'))];
+  }
+
+  /* ---------- споделяне (QR код) и информация ---------- */
+  function copyLink() {
+    function fallback() { window.prompt('Копирай линка:', SHARE_URL); }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(SHARE_URL).then(function () { toast('Линкът е копиран.'); }, fallback);
+    } else fallback();
+  }
+  function shareLink() {
+    navigator.share({ title: 'Belot Scorer', text: 'Отчитане на резултата при белот', url: SHARE_URL }).catch(function () { /* отказано */ });
+  }
+  function shareScreen() {
+    return [header('Сподели', function () { go('home'); }),
+    h('main', {},
+      h('section', { class: 'card share' },
+        h('h2', {}, 'Покани приятели'),
+        h('p', { class: 'muted center' }, 'Нека насочат камерата на телефона си към кода, за да отворят приложението.'),
+        h('img', { class: 'qr', src: 'img/qr.svg', alt: 'QR код за ' + SHARE_URL, width: 260, height: 260, draggable: 'false' }),
+        h('a', { class: 'share-url', href: SHARE_URL, target: '_blank', rel: 'noopener' }, SHARE_URL),
+        h('div', { class: 'row' },
+          navigator.share ? btn('Изпрати линк', 'btn primary', shareLink) : null,
+          btn('Копирай линка', navigator.share ? 'btn' : 'btn primary', copyLink)),
+        h('a', { class: 'btn', href: 'img/qr.png', download: 'belot-scorer-qr.png' }, 'Свали QR кода (PNG)')),
+      h('section', { class: 'card' },
+        h('h2', {}, 'Как се инсталира'),
+        h('ul', {},
+          h('li', {}, 'Android (Chrome): менюто ⋮ → „Инсталиране на приложението“.'),
+          h('li', {}, 'iPhone (Safari): „Сподели“ → „Към началния екран“.'),
+          h('li', {}, 'Компютър (Chrome/Edge): иконата за инсталиране в адресната лента.')),
+        h('p', { class: 'muted' }, 'След първото отваряне работи и без интернет. Резултатите се пазят само на устройството.')),
+      h('section', { class: 'card' },
+        h('h2', {}, 'За приложението'),
+        h('p', {}, 'Belot Scorer ' + VERSION),
+        h('p', {}, 'Разработчик: ', h('b', {}, DEV.name)),
+        h('p', {}, h('a', { href: DEV.github, target: '_blank', rel: 'noopener' }, 'GitHub профил'), ' · ',
+          h('a', { href: DEV.repo, target: '_blank', rel: 'noopener' }, 'Изходен код'))))];
+  }
+
+  /* ---------- незавършено раздаване: запазва се при всяка промяна ---------- */
+  function persistDraft() {
+    try {
+      if (view.name === 'deal' && draft && store.currentId) {
+        localStorage.setItem(SKEY, JSON.stringify({ gameId: store.currentId, index: view.index, draft: draft }));
+      } else localStorage.removeItem(SKEY);
+    } catch (e) { /* без място за запис – пропускаме */ }
+  }
+  function restoreDraft() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SKEY));
+      var g = game();
+      if (!s || !g || s.gameId !== g.id || state(g).winner !== null) return false;
+      var d = s.draft, idx = s.index;
+      if (!d || !Array.isArray(d.announces) || d.announces.length !== 2 || (d.contract && !B.CONTRACTS[d.contract])) return false;
+      if (idx !== null && !(Number.isInteger(idx) && g.deals[idx] && g.deals[idx].type === 'normal')) return false;
+      draft = d;
+      view = { name: 'deal', index: idx, stage: dealSteps().stage };
+      return true;
+    } catch (e) { return false; }
   }
 
   /* ---------- тема, екран, рендер ---------- */
@@ -841,9 +915,9 @@
       navigator.wakeLock.request('screen').then(function (l) {
         lock = l;
         l.addEventListener('release', function () { lock = null; });
-      }).catch(function () {}).finally(function () { lockPending = false; });
+      }).catch(function () { }).finally(function () { lockPending = false; });
     } else if (!want && lock) {
-      lock.release().catch(function () {});
+      lock.release().catch(function () { });
       lock = null;
     }
   }
@@ -856,7 +930,7 @@
 
   var SCREENS = {
     home: homeScreen, new: newScreen, game: gameScreen, names: namesScreen, deal: dealScreen, manual: manualScreen,
-    detail: detailScreen, games: gamesScreen, settings: settingsScreen, rules: rulesScreen
+    detail: detailScreen, games: gamesScreen, settings: settingsScreen, rules: rulesScreen, share: shareScreen
   };
   function render() {
     var y = window.scrollY;
@@ -865,6 +939,7 @@
     app.replaceChildren.apply(app, nodes);
     app.classList.toggle('dealing', view.name === 'deal');
     window.scrollTo(0, y);
+    persistDraft();
     applyWake();
   }
 
@@ -882,8 +957,10 @@
   applySettings();
   var cur = game();
   if (cur && state(cur).winner === null) view = { name: 'game' };
+  var restored = restoreDraft();
   render();
+  if (restored) toast('Върнах недовършеното раздаване.');
 
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
 })();
