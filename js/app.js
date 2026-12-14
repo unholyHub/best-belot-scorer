@@ -4,7 +4,7 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v23';
+  var VERSION = 'v26';
   var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -124,7 +124,9 @@
     span.innerHTML = '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
     return span;
   }
+  var currentBack = null;   // какво прави „Назад“ на текущия екран (null = начален екран)
   function header(title, back, right) {
+    currentBack = back || null;
     return h('header', { class: 'top' },
       back ? btn('‹', 'icon', back, { 'aria-label': 'Назад' }) : h('span', { class: 'icon ghost' }),
       h('h1', {}, title),
@@ -959,6 +961,7 @@
   function render() {
     var y = window.scrollY;
     var nodes = [];
+    currentBack = null;
     append({ appendChild: function (n) { nodes.push(n); } }, SCREENS[view.name]());
     app.replaceChildren.apply(app, nodes);
     app.classList.toggle('dealing', view.name === 'deal');
@@ -984,6 +987,27 @@
   var restored = restoreDraft();
   render();
   if (restored) toast('Върнах недовършеното раздаване.');
+
+  /* Бутонът „Назад“ на телефона и жестът за връщане (плъзгане от края) не затварят приложението,
+     а връщат към предишния екран – като стрелката „‹“. На началния екран не правят нищо.
+     Допълнителен запис в историята се добавя след първото докосване (иначе Chrome го прескача). */
+  var guardArmed = false;
+  function armGuard() {
+    if (guardArmed) return;
+    guardArmed = true;
+    try { history.replaceState({ belot: 'base' }, ''); history.pushState({ belot: 'top' }, ''); } catch (e) { guardArmed = false; }
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+    window.addEventListener(ev, armGuard, { capture: true, passive: true });
+  });
+  window.addEventListener('popstate', function () {
+    if (!guardArmed) return;
+    try { history.pushState({ belot: 'top' }, ''); } catch (e) { /* ignore */ }
+    if (splash) { hideSplash(); return; }
+    if (dialog.open) { dialog.close(); return; }
+    if (currentBack) currentBack();
+    else toast('Това е началният екран. За изход използвай бутона „Начало“.');
+  });
 
   function hideSplash() {
     if (!splash) return;
