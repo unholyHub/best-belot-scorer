@@ -1,4 +1,4 @@
-# Belot Scorer
+# Best Belot Scorer
 
 Отчитане на резултата при белот. Чист HTML, CSS и JavaScript, без зависимости.
 Данните се пазят локално (localStorage). Инсталира се като PWA и работи офлайн.

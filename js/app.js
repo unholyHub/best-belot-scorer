@@ -1,10 +1,10 @@
-/* Belot Scorer – интерфейс. Всичко се пази в localStorage. */
+/* Best Belot Scorer – интерфейс. Всичко се пази в localStorage. */
 (function () {
   'use strict';
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v21';
+  var VERSION = 'v22';
   var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -143,7 +143,7 @@
     return [
       h('div', { class: 'hero' },
         h('div', { class: 'logo' }, ['spades', 'hearts', 'diamonds', 'clubs'].map(suitSpan)),
-        h('h1', {}, 'Belot Scorer')),
+        h('h1', {}, 'Best Belot Scorer')),
       h('main', {},
         cur && state(cur).winner === null ? btn([icon('play'), 'Продължи: ' + cur.teams.join(' – ') + '  ' + state(cur).totals.join(':')], 'btn primary big ic', function () { go('game'); }) : null,
         btn([icon('plus'), 'Нова игра'], 'btn big ic' + (cur && state(cur).winner === null ? '' : ' primary'), function () { go('new'); }),
@@ -877,7 +877,7 @@
     } else fallback();
   }
   function shareLink() {
-    navigator.share({ title: 'Belot Scorer', text: 'Отчитане на резултата при белот', url: SHARE_URL }).catch(function () { /* отказано */ });
+    navigator.share({ title: 'Best Belot Scorer', text: 'Отчитане на резултата при белот', url: SHARE_URL }).catch(function () { /* отказано */ });
   }
   function shareScreen() {
     return [header('Сподели', function () { go('home'); }),
@@ -900,7 +900,7 @@
         h('p', { class: 'muted' }, 'След първото отваряне работи и без интернет. Резултатите се пазят само на устройството.')),
       h('section', { class: 'card' },
         h('h2', {}, 'За приложението'),
-        h('p', {}, 'Belot Scorer ' + VERSION),
+        h('p', {}, 'Best Belot Scorer ' + VERSION),
         h('p', {}, 'Разработчик: ', h('b', {}, DEV.name)),
         h('p', {}, h('a', { href: DEV.github, target: '_blank', rel: 'noopener' }, 'GitHub профил'), ' · ',
           h('a', { href: DEV.repo, target: '_blank', rel: 'noopener' }, 'Изходен код'))))];
