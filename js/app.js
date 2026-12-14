@@ -4,7 +4,7 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v20';
+  var VERSION = 'v21';
   var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -108,11 +108,19 @@
     sliders: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
     book: '<path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19M9 8h6"/>',
     qr: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M17 20h3v-2"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.8c0-.7.5-1.3 1.2-1.3h2.6c.7 0 1.2.6 1.2 1.3V7M6.5 7l.8 12.2c.1 1 .9 1.8 1.9 1.8h5.6c1 0 1.8-.8 1.9-1.8L17.5 7M10 11v6M14 11v6"/>',
+    pencil: '<path d="M4 20l1-4.2L16.6 4.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.2 19 4 20zM14.5 6.3l3.2 3.2"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    swap: '<path d="M4 8h14M14.5 4.5 18 8l-3.5 3.5M20 16H6M9.5 12.5 6 16l3.5 3.5"/>',
+    deal: '<rect x="3.5" y="6" width="10.5" height="14" rx="2.2" transform="rotate(-10 8.7 13)"/><path d="M15.5 5.5a4.5 4.5 0 0 1 4.5 4.5M15.5 2.8A7.2 7.2 0 0 1 22.7 10"/>',
+    undo: '<path d="M9 7 4.5 11.5 9 16M4.5 11.5H15a4.5 4.5 0 0 1 0 9h-3"/>',
+    turn: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5M4 3.8v3.7h3.7"/>',
     install: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M12 7.5v6.5M9.2 11.5 12 14.3l2.8-2.8M10.5 18.5h3"/>'
   };
-  function icon(name) {
+  function icon(name, size) {
     var span = h('span', { class: 'ico', 'aria-hidden': 'true' });
-    span.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
+    size = size || 24;
+    span.innerHTML = '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
     return span;
   }
   function header(title, back, right) {
@@ -188,7 +196,7 @@
         s.swapBtn.setAttribute('aria-pressed', String(swapFrom === i));
       });
       dealerName.textContent = model.players[model.dealer] || fallback(model.dealer);
-      hint.textContent = swapFrom === null ? 'Плъзни играч върху друг или натисни ⇄, за да размениш' : 'Избери с кого да размениш „' + (model.players[swapFrom] || fallback(swapFrom)) + '“';
+      hint.textContent = swapFrom === null ? 'Плъзни играч върху друг или натисни бутона „Размени“' : 'Избери с кого да размениш „' + (model.players[swapFrom] || fallback(swapFrom)) + '“';
     }
 
     function swap(a, b) {
@@ -269,8 +277,8 @@
         type: 'text', maxlength: 18, list: 'player-names', autocomplete: 'off', 'aria-label': 'Име на играч, място ' + (i + 1),
         oninput: function (e) { model.players[i] = e.target.value.trim(); refresh(); }
       });
-      var dealerBtn = btn('🃏', 'seat-btn dealer', function () { model.dealer = i; refresh(); }, { 'aria-label': dealerLabel, title: dealerLabel });
-      var swapBtn = btn('⇄', 'seat-btn swap', function () { onSwapButton(i); }, { 'aria-label': 'Размени с друг играч', title: 'Размени' });
+      var dealerBtn = btn(icon('deal', 20), 'seat-btn dealer', function () { model.dealer = i; refresh(); }, { 'aria-label': dealerLabel, title: dealerLabel });
+      var swapBtn = btn(icon('swap', 20), 'seat-btn swap', function () { onSwapButton(i); }, { 'aria-label': 'Размени с друг играч', title: 'Размени' });
       var tag = h('span', { class: 'tag' });
       var drag = h('div', { class: 'drag' }, h('span', { class: 'grip', 'aria-hidden': 'true' }, '⠿'), tag);
       var el = h('div', {
@@ -292,7 +300,7 @@
 
     var table = h('div', { class: 'table' },
       [2, 3, 1, 0].map(makeSeat),
-      h('div', { class: 'table-center', title: dealerLabel + ' (играта върви обратно на часовника)' }, h('span', { class: 'turn', 'aria-hidden': 'true' }, '↺'), h('span', { 'aria-hidden': 'true' }, '🃏'), dealerName));
+      h('div', { class: 'table-center', title: dealerLabel + ' (играта върви обратно на часовника)' }, h('span', { class: 'turn' }, icon('turn', 44)), icon('deal', 22), dealerName));
     var el = h('div', { class: 'picker' },
       h('datalist', { id: 'player-names' }, store.names.map(function (n) { return h('option', { value: n }); })),
       h('div', { class: 'team-names' },
@@ -401,14 +409,14 @@
 
     return [
       header('До ' + g.target, function () { go('home'); },
-        btn('↶', 'icon', undo, { 'aria-label': 'Отмени последното раздаване', disabled: !g.deals.length })),
+        btn(icon('undo', 24), 'icon', undo, { 'aria-label': 'Отмени последното раздаване', disabled: !g.deals.length })),
       board,
       h('div', { class: 'info' },
-        finished ? null : h('span', {}, '🃏 Раздава: ', h('b', {}, dealerName(g))),
+        finished ? null : h('span', { class: 'dealer-line' }, icon('deal', 18), ' Раздава: ', h('b', {}, dealerName(g))),
         s.hanging ? h('span', { class: 'hang' }, 'Висящи: ' + s.hanging) : null,
         series[0] + series[1] ? h('span', {}, 'Победи: ' + series.join(' : ')) : null,
-        btn('✏️ Имена', 'link', function () { go('names'); }),
-        btn('✕ Прекрати', 'link danger-link', endGame)),
+        btn([icon('pencil', 16), 'Имена'], 'link ic-link', function () { go('names'); }),
+        btn([icon('close', 16), 'Прекрати'], 'link danger-link ic-link', endGame)),
       status,
       h('main', { class: 'has-footer' },
         rows.length ? h('ul', { class: 'history' }, rows) : h('p', { class: 'muted center' }, 'Още няма раздавания.')),
@@ -761,7 +769,7 @@
             h('small', { class: 'muted' }, new Date(g.created).toLocaleString('bg-BG', { dateStyle: 'medium', timeStyle: 'short' }) +
               ' · ' + (s.winner !== null ? 'победа за ' + g.teams[s.winner] : 'незавършена'))
           ], 'open', function () { store.currentId = g.id; save(); go('game'); }),
-          btn('🗑', 'icon', function () {
+          btn(icon('trash', 22), 'icon', function () {
             ask('Изтриване на игра', g.teams.join(' – ') + ' ' + s.totals.join(':'), 'Изтрий', function () {
               store.games = store.games.filter(function (x) { return x.id !== g.id; });
               save(); render();

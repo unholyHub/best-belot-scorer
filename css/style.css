@@ -199,3 +199,16 @@ a.btn.primary { color: #1d1503; }
 .btn.ic { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .btn.ic .ico { display: inline-flex; flex: none; }
 .btn.ic .ico svg { display: block; }
+
+/* малки икони */
+.ico { display: inline-flex; flex: none; vertical-align: middle; }
+.ico svg { display: block; }
+.icon .ico, .seat-btn .ico { justify-content: center; }
+.seat-btn { display: flex; align-items: center; justify-content: center; }
+.icon { display: inline-flex; align-items: center; justify-content: center; }
+.ic-link { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+.ic-link { text-decoration: none; }
+.dealer-line { display: inline-flex; align-items: center; gap: 4px; }
+.table-center .turn { font-size: 0; opacity: .8; }
+.table-center .ico { color: #fff; }
+.saved .icon { color: var(--red); }
