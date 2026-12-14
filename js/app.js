@@ -4,7 +4,7 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v22';
+  var VERSION = 'v23';
   var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -20,6 +20,7 @@
   var draft = null;       // раздаването, което се въвежда
   var installEvent = null;
   var storageOk = true;
+  var splash = document.getElementById('splash');   // заставка при стартиране (докосване я затваря)
   var wide = matchMedia('(min-width: 820px)');
 
   /* ---------- данни ---------- */
@@ -141,7 +142,7 @@
     var finished = store.games.filter(function (g) { return state(g).winner !== null; });
     var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
     return [
-      h('div', { class: 'hero' },
+      h('div', { class: splash ? 'hero' : 'hero play' },
         h('div', { class: 'logo' }, ['spades', 'hearts', 'diamonds', 'clubs'].map(suitSpan)),
         h('h1', {}, 'Best Belot Scorer')),
       h('main', {},
@@ -983,6 +984,19 @@
   var restored = restoreDraft();
   render();
   if (restored) toast('Върнах недовършеното раздаване.');
+
+  function hideSplash() {
+    if (!splash) return;
+    var el = splash;
+    splash = null;
+    el.classList.add('hide');
+    setTimeout(function () { el.remove(); }, 600);
+  }
+  if (splash) {
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    splash.addEventListener('click', hideSplash);
+    setTimeout(hideSplash, still ? 500 : 1500);
+  }
 
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () { });
