@@ -4,12 +4,12 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v27';
-  var SHARE_URL = 'https://unholyhub.github.io/belotscorer/';
+  var VERSION = 'v28';
+  var SHARE_URL = 'https://unholyhub.github.io/best-belot-scorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
     github: 'https://github.com/unholyHub',
-    repo: 'https://github.com/unholyHub/belotscorer'
+    repo: 'https://github.com/unholyHub/best-belot-scorer'
   };
   var app = document.getElementById('app');
   var dialog = document.getElementById('dialog');
@@ -894,7 +894,7 @@
         h('div', { class: 'row' },
           navigator.share ? btn('Изпрати линк', 'btn primary', shareLink) : null,
           btn('Копирай линка', navigator.share ? 'btn' : 'btn primary', copyLink)),
-        h('a', { class: 'btn', href: 'img/qr.png', download: 'belot-scorer-qr.png' }, 'Свали QR кода (PNG)')),
+        h('a', { class: 'btn', href: 'img/qr.png', download: 'best-belot-scorer-qr.png' }, 'Свали QR кода (PNG)')),
       h('section', { class: 'card' },
         h('h2', {}, 'Как се инсталира'),
         h('ul', {},

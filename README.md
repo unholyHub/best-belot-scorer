@@ -3,7 +3,7 @@
 Отчитане на резултата при белот. Чист HTML, CSS и JavaScript, без зависимости.
 Данните се пазят локално (localStorage). Инсталира се като PWA и работи офлайн.
 
-**Онлайн:** https://unholyhub.github.io/belotscorer/
+**Онлайн:** https://unholyhub.github.io/best-belot-scorer/
 
 ## Стартиране (XAMPP)
 
@@ -24,7 +24,7 @@
 
 Екранът „Сподели приложението“ показва QR код за адреса. Кодът е готов файл (`img/qr.svg`, `img/qr.png`).
 Ако адресът се смени, обнови `SHARE_URL` в `js/app.js` и генерирай кода наново (напр. `pip install segno`, после
-`segno.make('https://...', error='m').save('img/qr.svg', scale=10, border=4, dark='#0f3d2e')`).
+`segno.make('https://...', error='m').save('img/qr.svg', scale=10, border=4, dark='#0f3d2e', light='white')`).
 
 Разработчикът се сменя в `DEV` най-горе в `js/app.js`.
 
