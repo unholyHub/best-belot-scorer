@@ -73,4 +73,11 @@ assert.strictEqual(g.waiting, 'tie');
 g = B.replay([{ type: 'manual', score: [151, 10] }, { type: 'pass' }], {});
 assert.strictEqual(g.winner, 0);
 
+// смяна на целта по време на игра: същите раздавания, друга цел
+const played = [{ type: 'manual', score: [90, 40] }, { type: 'manual', score: [20, 75] }]; // 110 : 115
+assert.strictEqual(B.replay(played, { target: 151 }).winner, null);
+assert.strictEqual(B.replay(played, { target: 101 }).winner, 1); // води отбор 2, макар и двата да са над целта
+assert.strictEqual(B.replay(played, { target: 301 }).winner, null);
+assert.deepStrictEqual(B.replay(played, { target: 301 }).totals, [110, 115]);
+
 console.log('Всички тестове минаха.');

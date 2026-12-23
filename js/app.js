@@ -4,7 +4,7 @@
   var B = window.Belot;
   var KEY = 'belot-scorer-v1';
   var SKEY = 'belot-scorer-draft-v1';   // недовършеното раздаване (оцелява при рефреш)
-  var VERSION = 'v28';
+  var VERSION = 'v31';
   var SHARE_URL = 'https://unholyhub.github.io/best-belot-scorer/';
   var DEV = {
     name: 'Живко Кабаиванов',
@@ -14,6 +14,7 @@
   var app = document.getElementById('app');
   var dialog = document.getElementById('dialog');
 
+  var TARGETS = [101, 151, 301, 501];   // до колко точки може да се играе
   var DEFAULTS = { target: 151, capoNoExit: true, ntCapoDouble: false, wakeLock: true, theme: 'auto' };
   var store = load();
   var view = { name: 'home' };
@@ -315,6 +316,19 @@
     return el;
   }
 
+  /* ---------- избор до колко точки се играе (нова игра и текущата игра) ---------- */
+  function targetPicker(current, onPick) {
+    return h('div', { class: 'seg' }, TARGETS.map(function (t) {
+      return btn(t, t === current ? 'on' : '', function (e) {
+        e.currentTarget.parentNode.querySelectorAll('button').forEach(function (b) {
+          b.classList.toggle('on', b === e.currentTarget);
+          b.setAttribute('aria-pressed', String(b === e.currentTarget));
+        });
+        onPick(t);
+      }, { 'aria-pressed': String(t === current) });
+    }));
+  }
+
   /* ---------- нова игра ---------- */
   function newScreen() {
     var last = store.lastSetup;
@@ -324,12 +338,7 @@
       dealer: 0
     };
     var target = store.settings.target;
-    var targetRow = h('div', { class: 'seg' }, [101, 151, 301, 501].map(function (t) {
-      return btn(t, t === target ? 'on' : '', function (e) {
-        target = t;
-        targetRow.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b === e.currentTarget); });
-      });
-    }));
+    var targetRow = targetPicker(target, function (t) { target = t; });
 
     return [header('Нова игра', function () { go('home'); }),
     h('main', {},
@@ -470,7 +479,7 @@
     go('game');
   }
 
-  /* ---------- редакция на имената в текущата игра ---------- */
+  /* ---------- редакция на имената и целта в текущата игра ---------- */
   function namesScreen() {
     var g = game();
     var model = {
@@ -478,14 +487,29 @@
       players: [0, 1, 2, 3].map(function (i) { return g.players[i] || ''; }),
       dealer: (g.firstDealer + g.deals.length) % 4 // кой раздава следващото раздаване
     };
+    // Смяната на целта не пипа раздаванията, само се преценява наново има ли победител:
+    // по-ниска цел може да приключи играта веднага, а по-висока – да продължи вече приключила.
+    var target = g.target;
+    var wasFinished = state(g).winner !== null;
+    var note = h('p', { class: 'muted', 'aria-live': 'polite' });
+    function refreshNote() {
+      var w = B.replay(g.deals, Object.assign({}, g, { target: target })).winner;
+      note.textContent = w !== null && !wasFinished ? 'Играта ще приключи веднага с победител ' + (model.teams[w] || (w ? 'Вие' : 'Ние')) + '.'
+        : w === null && wasFinished ? 'Играта ще продължи.'
+          : 'Записаните точки не се променят.';
+    }
+    refreshNote();
     function back() { go('game'); }
     return [header('Имена и места', back),
-    h('main', {},
+    h('main', { oninput: refreshNote },
       h('section', { class: 'card' }, seatPicker(model, 'Раздава')),
       h('p', { class: 'muted center' }, 'Точките остават при отборите. Разменен играч минава в другия отбор.'),
+      h('section', { class: 'card' }, h('h2', {}, 'Играе се до'),
+        targetPicker(target, function (t) { target = t; refreshNote(); }), note),
       btn('Запази', 'btn primary big', function () {
         g.teams = [model.teams[0] || 'Ние', model.teams[1] || 'Вие'];
         g.players = model.players.slice();
+        g.target = target;
         g.firstDealer = (((model.dealer - g.deals.length) % 4) + 4) % 4;
         store.lastSetup = { teams: g.teams.slice(), players: g.players.slice() };
         rememberNames(store, g.players);
